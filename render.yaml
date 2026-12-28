@@ -1,0 +1,30 @@
+# Render Blueprint: New > Blueprint > pick this repo.
+# Secrets marked `sync: false` are entered in the Render dashboard on first deploy.
+services:
+  - type: web
+    name: docdesk-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: ./server
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CSRF_SECRET
+        generateValue: true
+      - key: CLIENT_ORIGINS
+        sync: false
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+      - key: JWT_EXPIRES_IN_HOURS
+        value: "168"
+      - key: AUTH_RATE_LIMIT_PER_15MIN
+        value: "20"
+      - key: BCRYPT_COST
+        value: "12"
