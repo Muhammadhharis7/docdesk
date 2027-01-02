@@ -1,4 +1,5 @@
-import { AlertTriangle, Globe, Pencil, Trash2 } from "lucide-react";
+import { AlertTriangle, FileText, Globe, Pencil, Trash2 } from "lucide-react";
+import { Link } from "react-router-dom";
 import type { Bot } from "../lib/bots";
 import { CopyButton } from "./CopyButton";
 import { Button } from "./ui";
@@ -65,6 +66,14 @@ export function BotCard({ bot, onEdit, onDelete }: { bot: Bot; onEdit: () => voi
       </div>
 
       <div className="flex gap-2 border-t border-slate-100 px-5 py-3">
+        <Link
+          to={`/bots/${bot.id}/documents`}
+          data-testid={`${testId}-documents-link`}
+          className="inline-flex h-8 items-center justify-center gap-2 rounded-md bg-slate-900 px-3 text-sm font-medium text-white transition-[background-color,transform] duration-150 hover:bg-slate-800 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2"
+        >
+          <FileText className="size-3.5" aria-hidden />
+          Documents
+        </Link>
         <Button size="sm" variant="secondary" onClick={onEdit} data-testid={`${testId}-edit-button`}>
           <Pencil className="size-3.5" aria-hidden />
           Edit

@@ -6,6 +6,7 @@ const base = {
   JWT_SECRET: "a".repeat(32),
   CSRF_SECRET: "b".repeat(32),
   CLIENT_ORIGINS: "https://docdesk.vercel.app/, http://localhost:5173",
+  GEMINI_API_KEY: "k",
 };
 
 describe("parseEnv", () => {
@@ -25,5 +26,18 @@ describe("parseEnv", () => {
     expect(() => parseEnv({ ...base, JWT_SECRET: "short" })).toThrow(/JWT_SECRET/);
     expect(() => parseEnv({ ...base, CLIENT_ORIGINS: "not-a-url" })).toThrow(/CLIENT_ORIGINS/);
     expect(() => parseEnv({ CLIENT_ORIGINS: "http://localhost:5173" })).toThrow(/MONGODB_URI/);
+    expect(() => parseEnv({ ...base, GEMINI_API_KEY: "" })).toThrow(/GEMINI_API_KEY/);
+  });
+
+  it("applies RAG defaults and validates chunk overlap", () => {
+    const env = parseEnv(base);
+    expect(env).toMatchObject({
+      GEMINI_EMBED_MODEL: "gemini-embedding-001",
+      EMBED_DIMENSIONS: 768,
+      CHUNK_SIZE: 800,
+      CHUNK_OVERLAP: 150,
+      MAX_UPLOAD_MB: 5,
+    });
+    expect(() => parseEnv({ ...base, CHUNK_SIZE: "400", CHUNK_OVERLAP: "300" })).toThrow(/CHUNK_OVERLAP/);
   });
 });

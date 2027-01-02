@@ -7,6 +7,7 @@ import { isDbConnected } from "./config/db.js";
 import { errorHandler, notFound } from "./middleware/error.js";
 import { authRouter } from "./routes/auth.routes.js";
 import { botsRouter } from "./routes/bots.routes.js";
+import { documentsRouter } from "./routes/documents.routes.js";
 
 export function createApp(): Express {
   const app = express();
@@ -43,6 +44,7 @@ export function createApp(): Express {
   });
 
   app.use("/auth", authRouter);
+  app.use("/bots/:id/documents", documentsRouter);
   app.use("/bots", botsRouter);
 
   app.use(notFound);

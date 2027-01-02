@@ -80,13 +80,15 @@ type Method = "GET" | "POST" | "PATCH" | "DELETE";
 
 export async function api<T>(method: Method, path: string, body?: unknown, isRetry = false): Promise<T> {
   const headers: Record<string, string> = {};
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const isForm = body instanceof FormData;
+  if (body !== undefined && !isForm) headers["Content-Type"] = "application/json";
   if (method !== "GET") headers["X-CSRF-Token"] = await getCsrfToken();
 
   const res = await send(path, {
     method,
     headers,
-    body: body === undefined ? undefined : JSON.stringify(body),
+    // FormData bodies set their own multipart Content-Type with the boundary.
+    body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
   });
 
   if (!res.ok) {

@@ -28,3 +28,26 @@ services:
         value: "20"
       - key: BCRYPT_COST
         value: "12"
+      # M2: documents + embeddings
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_EMBED_MODEL
+        value: gemini-embedding-001
+      - key: EMBED_DIMENSIONS
+        value: "768"
+      - key: EMBED_BATCH_SIZE
+        value: "20"
+      - key: EMBED_MAX_RETRIES
+        value: "5"
+      - key: CHUNK_SIZE
+        value: "800"
+      - key: CHUNK_OVERLAP
+        value: "150"
+      - key: MAX_UPLOAD_MB
+        value: "5"
+      - key: MAX_CHUNKS_PER_DOCUMENT
+        value: "500"
+      - key: PROCESSING_STALE_MINUTES
+        value: "15"
+      - key: VECTOR_INDEX_NAME
+        value: chunks_vector_index

@@ -53,6 +53,14 @@ export class TestClient {
     return res;
   }
 
+  async upload(path: string, content: Buffer, filename: string, field = "file"): Promise<Response> {
+    let req = request(this.app).post(path).set("Origin", ALLOWED_ORIGIN).set("X-CSRF-Token", this.csrfToken);
+    if (this.jar.size > 0) {
+      req = req.set("Cookie", [...this.jar].map(([k, v]) => `${k}=${v}`).join("; "));
+    }
+    return req.attach(field, content, filename);
+  }
+
   private storeCookies(res: Response): void {
     const header = res.headers["set-cookie"] as string[] | string | undefined;
     const cookies = header === undefined ? [] : Array.isArray(header) ? header : [header];

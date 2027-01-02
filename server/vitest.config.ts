@@ -16,6 +16,9 @@ export default defineConfig({
       COOKIE_SECURE: "true",
       AUTH_RATE_LIMIT_PER_15MIN: "1000",
       BCRYPT_COST: "10",
+      // Gemini is never called in tests: an in-memory fake embedder is injected.
+      GEMINI_API_KEY: "test-key-not-used",
+      PROCESSING_STALE_MINUTES: "15",
     },
   },
 });

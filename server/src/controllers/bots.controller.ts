@@ -3,6 +3,8 @@ import { z } from "zod";
 import { HttpError } from "../lib/http-error.js";
 import { currentUser } from "../middleware/auth.js";
 import { Bot, toPublicBot } from "../models/Bot.js";
+import { Chunk } from "../models/Chunk.js";
+import { DocumentModel } from "../models/Document.js";
 
 // Hostname with optional port, e.g. "example.com", "shop.example.co.uk", "localhost:3000".
 const HOST_RE =
@@ -91,5 +93,7 @@ export const updateBot: RequestHandler = async (req, res) => {
 export const deleteBot: RequestHandler = async (req, res) => {
   const bot = await Bot.findOneAndDelete(ownedBotFilter(req)).lean();
   if (!bot) throw new HttpError(404, "BOT_NOT_FOUND", "Bot not found.");
+  // Cascade: a deleted bot's documents and vectors must not linger.
+  await Promise.all([DocumentModel.deleteMany({ botId: bot._id }), Chunk.deleteMany({ botId: bot._id })]);
   res.status(204).end();
 };

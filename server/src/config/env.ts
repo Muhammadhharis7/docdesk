@@ -35,6 +35,22 @@ const envSchema = z.object({
   TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
   AUTH_RATE_LIMIT_PER_15MIN: z.coerce.number().int().positive().default(20),
   BCRYPT_COST: z.coerce.number().int().min(10).max(14).default(12),
+
+  // --- M2: documents + embeddings ---
+  GEMINI_API_KEY: z.string().min(1, "GEMINI_API_KEY is required"),
+  GEMINI_EMBED_MODEL: z.string().min(1).default("gemini-embedding-001"),
+  EMBED_DIMENSIONS: z.coerce.number().int().min(128).max(3072).default(768),
+  EMBED_BATCH_SIZE: z.coerce.number().int().min(1).max(100).default(20),
+  EMBED_MAX_RETRIES: z.coerce.number().int().min(0).max(10).default(5),
+  CHUNK_SIZE: z.coerce.number().int().min(200).max(4000).default(800),
+  CHUNK_OVERLAP: z.coerce.number().int().min(0).default(150),
+  MAX_UPLOAD_MB: z.coerce.number().positive().max(15).default(5),
+  MAX_CHUNKS_PER_DOCUMENT: z.coerce.number().int().positive().default(500),
+  PROCESSING_STALE_MINUTES: z.coerce.number().int().positive().default(15),
+  VECTOR_INDEX_NAME: z.string().min(1).default("chunks_vector_index"),
+}).refine((value) => value.CHUNK_OVERLAP < value.CHUNK_SIZE / 2, {
+  path: ["CHUNK_OVERLAP"],
+  message: "CHUNK_OVERLAP must be less than half of CHUNK_SIZE",
 });
 
 export type Env = z.infer<typeof envSchema> & { cookieSecure: boolean };

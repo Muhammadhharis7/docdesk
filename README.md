@@ -66,7 +66,7 @@ The Vite dev server proxies `/api/*` to `localhost:4000`, the same as the Vercel
 ## Tests and builds
 
 ```bash
-cd server && npm test          # 26 tests: auth, CSRF/CORS, bots CRUD, tenant isolation, env
+cd server && npm test          # 59 tests: auth, CSRF/CORS, bots, documents, chunker, extraction, Gemini client (mocked), tenant isolation
 cd server && npm run typecheck && npm run build
 cd client && npm test && npm run build
 ```
@@ -89,6 +89,31 @@ All errors use the shape `{ "error": { "code", "message", "details?" } }`.
 | POST | `/bots` | session + CSRF | `{ name, allowedDomains?, dailyLimit? }` |
 | PATCH | `/bots/:id` | session + CSRF | Partial update; another owner's bot → 404 |
 | DELETE | `/bots/:id` | session + CSRF | 204; another owner's bot → 404 |
+
+## Documents and embeddings (M2)
+
+| Method | Path | Notes |
+| --- | --- | --- |
+| GET | `/bots/:id/documents` | Owner's documents + upload limits; marks stale "processing" docs failed first |
+| POST | `/bots/:id/documents` | multipart field `file`; PDF/TXT/MD ≤ `MAX_UPLOAD_MB` → 202 processing (or 201 failed for image-only PDFs) |
+| POST | `/bots/:id/documents/:docId/retry` | Failed + retryable only → 202 |
+| DELETE | `/bots/:id/documents/:docId` | 204; also deletes its chunks |
+
+Pipeline:
+1. Check ownership, then the extension, then the file signature (`%PDF-`, or valid UTF-8 without NUL bytes).
+2. Extract the text, page by page for PDFs.
+3. Split into chunks of `CHUNK_SIZE` characters with `CHUNK_OVERLAP` overlap.
+4. Send batches of `EMBED_BATCH_SIZE` to Gemini `batchEmbedContents` (`RETRIEVAL_DOCUMENT`, `EMBED_DIMENSIONS`), retrying with backoff on 429/5xx.
+5. L2-normalise each vector and store it in `chunks` with `botId`.
+
+**Create the vector index once per cluster.** Gemini is never needed for this step.
+
+```bash
+cd server && npm run index:vector                    # local, reads server/.env
+# or in the Render Shell: node dist/scripts/create-vector-index.js
+```
+
+The index is `chunks_vector_index`: an `embedding` vector with `EMBED_DIMENSIONS` dimensions and cosine similarity, plus `botId` and `documentId` as filter fields. Free M0 clusters allow at most 3 search indexes.
 
 ## Deploy (Vercel + Render + Atlas)
 
